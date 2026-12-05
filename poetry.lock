@@ -589,6 +589,18 @@ files = [
 dev = ["black", "build", "mypy", "pytest", "pytest-cov", "setuptools", "tox", "twine", "wheel"]
 
 [[package]]
+name = "types-psycopg2"
+version = "2.9.21.20261205"
+description = "Typing stubs for psycopg2"
+optional = false
+python-versions = ">=3.10"
+groups = ["main"]
+files = [
+    {file = "types_psycopg2-2.9.21.20261205-py3-none-any.whl", hash = "sha256:3f214e690d44e8486daad707a7d30c3dae21750d4d6843eea98178abd8673a76"},
+    {file = "types_psycopg2-2.9.21.20261205.tar.gz", hash = "sha256:dddb751fe87d66831ff1b78045c1c0c53b6a8b8f9334b3951b1ab92a03c59b0d"},
+]
+
+[[package]]
 name = "typing-extensions"
 version = "4.16.0"
 description = "Backported and Experimental Type Hints for Python 3.9+"
@@ -603,4 +615,4 @@ files = [
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.14"
-content-hash = "d34fe49a34f475f5321ecd2387fce4f68e0672821627d9b1c327845bbb50ed8f"
+content-hash = "65161eeba062638142203c387fe1154fda4c0b67dd603924cffb53865fb63cb5"
