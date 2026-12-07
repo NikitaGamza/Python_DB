@@ -153,3 +153,6 @@ if __name__ == "__main__":
         user=db_cfg["user"],
         password=db_cfg["password"],
     )
+
+    # 3. Получаем данные из API и пишем в БД.
+    adapter = SkyDataAdapter(config_path)
