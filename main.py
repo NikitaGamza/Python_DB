@@ -3,6 +3,7 @@ from configparser import ConfigParser
 from typing import Any, Dict
 
 from src.db_create import create_tables_db, db_create
+from src.db_use import DBManager
 
 FIRST_RUN_FLAG_NAME = ".first_run_done"
 
@@ -146,3 +147,9 @@ if __name__ == "__main__":
         create_tables_db(
             db_name=db_cfg["dbname"], user=db_cfg["user"], password=db_cfg["password"]
         )
+
+    db = DBManager(
+        dbname=db_cfg["dbname"],
+        user=db_cfg["user"],
+        password=db_cfg["password"],
+    )
