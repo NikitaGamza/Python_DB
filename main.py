@@ -4,6 +4,9 @@ from typing import Any, Dict
 
 from src.db_create import create_tables_db, db_create
 from src.db_use import DBManager
+from src.sky_data_adapter import SkyDataAdapter
+
+from prettytable import PrettyTable
 
 FIRST_RUN_FLAG_NAME = ".first_run_done"
 
@@ -112,6 +115,56 @@ def ask_update_mode(config_path: str) -> str:
 
         print("Некорректный ввод. Пожалуйста, введите 'y' или 'n'.")
 
+def print_countries_and_planes(db: DBManager) -> None:
+    """Получает список всех стран и количество самолётов в каждой стране."""
+    data = db.get_info_countries_and_planes()
+    table = PrettyTable(["Страна", "Кол-во самолётов"])
+    for row in data:
+        table.add_row([row["country_name"], row["plane_count"]])
+    print("\nСтраны и количество самолётов:")
+    print(table)
+
+def print_all_planes(db: DBManager) -> None:
+    """
+    Получает список всех самолётов с указанием страны регистрации,
+    номера самолёта, скорость полёта и высота полёта.
+    """
+    data = db.get_all_planes()
+    table = PrettyTable(["icao24", "Страна рег.", "Скорость", "Высота"])
+    for row in data:
+        table.add_row([row["icao24"], row["country_code"], row["velocity"], row["altitude"]])
+    print("\nВсе самолёты:")
+    print(table)
+
+# 4.3
+def print_avg_height(db: DBManager) -> None:
+    """Получает среднюю высоту полёта всех самолётов."""
+    avg = db.get_avg_height()
+    print(f"\nСредняя высота полёта всех самолётов: {avg:.2f}")
+
+# 4.4
+def print_max_height_planes(db: DBManager) -> None:
+    """Список всех самолётов, у которых высота полёта выше средней."""
+    data = db.get_max_height()
+    table = PrettyTable(["icao24", "country_id", "Скорость", "Высота"])
+    for row in data:
+        table.add_row([row["icao24"], row["country_id"], row["velocity"], row["altitude"]])
+    print("\nСамолёты выше средней высоты:")
+    print(table)
+
+
+# 4.5
+def print_planes_by_countries(db: DBManager, countries: list) -> None:
+    """Список всех самолётов, зарегистрированных в странах названии которых взяты в работу."""
+    data = db.get_planes_by_countries(countries)
+    table = PrettyTable(["icao24", "Страна рег.", "Скорость", "Высота"])
+    for row in data:
+        table.add_row([row["icao24"], row["country_code"], row["velocity"], row["altitude"]])
+    print("""\nВНИМАНИЕ результативность зависит от правильности написания страны
+Russian Federation-> даст результат, Russia-> покажет 0""")
+    print("Самолёты с домашней регистрацией:")
+    print(table)
+
 
 if __name__ == "__main__":
     project_root = os.path.dirname(os.path.abspath(__file__))
@@ -156,3 +209,31 @@ if __name__ == "__main__":
 
     # 3. Получаем данные из API и пишем в БД.
     adapter = SkyDataAdapter(config_path)
+
+    for country in countries:
+        print(f"\nПолучаем самолёты для страны: {country}")
+        adapter.get_aeroplanes(country)
+
+        if adapter.aeroplanes is None:
+            print("  → Данные не получены из API.")
+            continue
+
+        country_id = db.ensure_country(country)
+
+        for ac in adapter.aeroplanes:
+            aircraft_id = db.ensure_aircraft(ac)
+            db.insert_observation(aircraft_id, country_id)
+
+    project_root = os.path.dirname(os.path.abspath(__file__))
+    config_path = os.path.join(project_root, "config", "config.ini")
+
+    # 4. Вызываем отчёта через PrettyTable.
+    print_countries_and_planes(db)  # 4.1
+    print_all_planes(db)  # 4.2
+    print_avg_height(db)  # 4.3
+    print_max_height_planes(db)  # 4.4
+
+    countries_from_config = load_countries_from_config(config_path)
+    print_planes_by_countries(db, countries_from_config)  # 4.5
+
+    db.close()
