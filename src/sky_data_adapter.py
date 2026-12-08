@@ -23,7 +23,9 @@ class SkyDataAdapter:
             config_path (str): путь к INI‑конфигу.
         """
         self.geocoder = NominatimGeocoder(config_path)
-        self.sky_client = OpenSkyAircraftClient(username="User-Agent", password="test-app/1.0")
+        self.sky_client = OpenSkyAircraftClient(
+            username="User-Agent", password="test-app/1.0"
+        )
         self._aeroplanes: Optional[List[Dict[str, Any]]] = None
 
     @property

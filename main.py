@@ -2,11 +2,11 @@ import os
 from configparser import ConfigParser
 from typing import Any, Dict
 
+from prettytable import PrettyTable
+
 from src.db_create import create_tables_db, db_create
 from src.db_use import DBManager
 from src.sky_data_adapter import SkyDataAdapter
-
-from prettytable import PrettyTable
 
 FIRST_RUN_FLAG_NAME = ".first_run_done"
 
@@ -115,6 +115,7 @@ def ask_update_mode(config_path: str) -> str:
 
         print("Некорректный ввод. Пожалуйста, введите 'y' или 'n'.")
 
+
 def print_countries_and_planes(db: DBManager) -> None:
     """Получает список всех стран и количество самолётов в каждой стране."""
     data = db.get_info_countries_and_planes()
@@ -124,6 +125,7 @@ def print_countries_and_planes(db: DBManager) -> None:
     print("\nСтраны и количество самолётов:")
     print(table)
 
+
 def print_all_planes(db: DBManager) -> None:
     """
     Получает список всех самолётов с указанием страны регистрации,
@@ -132,9 +134,12 @@ def print_all_planes(db: DBManager) -> None:
     data = db.get_all_planes()
     table = PrettyTable(["icao24", "Страна рег.", "Скорость", "Высота"])
     for row in data:
-        table.add_row([row["icao24"], row["country_code"], row["velocity"], row["altitude"]])
+        table.add_row(
+            [row["icao24"], row["country_code"], row["velocity"], row["altitude"]]
+        )
     print("\nВсе самолёты:")
     print(table)
+
 
 # 4.3
 def print_avg_height(db: DBManager) -> None:
@@ -142,13 +147,16 @@ def print_avg_height(db: DBManager) -> None:
     avg = db.get_avg_height()
     print(f"\nСредняя высота полёта всех самолётов: {avg:.2f}")
 
+
 # 4.4
 def print_max_height_planes(db: DBManager) -> None:
     """Список всех самолётов, у которых высота полёта выше средней."""
     data = db.get_max_height()
     table = PrettyTable(["icao24", "country_id", "Скорость", "Высота"])
     for row in data:
-        table.add_row([row["icao24"], row["country_id"], row["velocity"], row["altitude"]])
+        table.add_row(
+            [row["icao24"], row["country_id"], row["velocity"], row["altitude"]]
+        )
     print("\nСамолёты выше средней высоты:")
     print(table)
 
@@ -159,7 +167,9 @@ def print_planes_by_countries(db: DBManager, countries: list) -> None:
     data = db.get_planes_by_countries(countries)
     table = PrettyTable(["icao24", "Страна рег.", "Скорость", "Высота"])
     for row in data:
-        table.add_row([row["icao24"], row["country_code"], row["velocity"], row["altitude"]])
+        table.add_row(
+            [row["icao24"], row["country_code"], row["velocity"], row["altitude"]]
+        )
     print("""\nВНИМАНИЕ результативность зависит от правильности написания страны
 Russian Federation-> даст результат, Russia-> покажет 0""")
     print("Самолёты с домашней регистрацией:")

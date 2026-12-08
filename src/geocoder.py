@@ -3,8 +3,7 @@
 Так он остаётся автономным.
 """
 
-from abc import ABC
-from abc import abstractmethod
+from abc import ABC, abstractmethod
 from typing import Any, Dict, Union
 
 import requests

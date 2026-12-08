@@ -4,7 +4,14 @@ import psycopg2
 
 
 class DBManager:
-    def __init__(self, dbname: str, user: str, password: str, host: str = "localhost", port: int = 5432):
+    def __init__(
+        self,
+        dbname: str,
+        user: str,
+        password: str,
+        host: str = "localhost",
+        port: int = 5432,
+    ):
         self.conn = psycopg2.connect(
             dbname=dbname,
             user=user,
@@ -26,7 +33,9 @@ class DBManager:
 
     def ensure_country(self, country_name: str) -> int:
         cur = self.conn.cursor()
-        cur.execute("SELECT country_id FROM countries WHERE country_name = %s;", (country_name,))
+        cur.execute(
+            "SELECT country_id FROM countries WHERE country_name = %s;", (country_name,)
+        )
         row = cur.fetchone()
         if row is not None:
             country_id: int = int(row[0])
@@ -40,13 +49,19 @@ class DBManager:
         cur.close()
 
         if new_row is None:
-            raise RuntimeError(f"Failed to insert country '{country_name}' and get its ID")
+            raise RuntimeError(
+                f"Failed to insert country '{country_name}' and get its ID"
+            )
+        return new_row[0]
 
     def ensure_aircraft_country(self, country_code: Optional[str]) -> Optional[int]:
         if country_code is None:
             return None
         cur = self.conn.cursor()
-        cur.execute("SELECT country_id FROM aircraft_countries WHERE country_code = %s;", (country_code,))
+        cur.execute(
+            "SELECT country_id FROM aircraft_countries WHERE country_code = %s;",
+            (country_code,),
+        )
         row = cur.fetchone()
         if row is not None:
             country_id: int = int(row[0])
@@ -77,7 +92,9 @@ class DBManager:
         }
         """
         cur = self.conn.cursor()
-        cur.execute("SELECT aircraft_id FROM aircraft WHERE icao24 = %s;", (ac["icao24"],))
+        cur.execute(
+            "SELECT aircraft_id FROM aircraft WHERE icao24 = %s;", (ac["icao24"],)
+        )
         row = cur.fetchone()
         if row is not None:
             aircraft_id: int = int(row[0])
@@ -184,7 +201,10 @@ class DBManager:
         cur.execute(query)
         rows = cur.fetchall()
         cur.close()
-        return [{"icao24": r[0], "country_code": r[1], "velocity": r[2], "altitude": r[3]} for r in rows]
+        return [
+            {"icao24": r[0], "country_code": r[1], "velocity": r[2], "altitude": r[3]}
+            for r in rows
+        ]
 
     def get_avg_height(self) -> float:
         """Запрос в базу на получение списка средней высоты полёта всех самолётов."""
@@ -205,7 +225,10 @@ class DBManager:
         )
         rows = cur.fetchall()
         cur.close()
-        return [{"icao24": r[0], "country_id": r[1], "velocity": r[2], "altitude": r[3]} for r in rows]
+        return [
+            {"icao24": r[0], "country_id": r[1], "velocity": r[2], "altitude": r[3]}
+            for r in rows
+        ]
 
     def get_planes_by_countries(self, reg_countries: List[str]) -> List[Dict[str, Any]]:
         """
@@ -231,7 +254,10 @@ class DBManager:
         cur.execute(query, tuple(reg_countries))
         rows = cur.fetchall()
         cur.close()
-        result = [{"icao24": r[0], "country_code": r[1], "velocity": r[2], "altitude": r[3]} for r in rows]
+        result = [
+            {"icao24": r[0], "country_code": r[1], "velocity": r[2], "altitude": r[3]}
+            for r in rows
+        ]
 
         return result
 
